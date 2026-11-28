@@ -1,3 +1,4 @@
+import argparse
 import os
 
 from dotenv import load_dotenv
@@ -10,6 +11,11 @@ def main():
     if api_key is None:
         raise RuntimeError("API key not found!")
 
+    # Read user input
+    parser = argparse.ArgumentParser(description="Talk to your personal agent to read, write, and execute files.")
+    parser.add_argument("user_prompt", type=str, help="Write your message to talk to the LLM.")
+    args = parser.parse_args()
+
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key
@@ -20,7 +26,7 @@ def main():
         messages=[
             {
                 "role": "user",
-                "content": "Hello, how to use OpenRouter API? Answer in one paragraph only.",
+                "content": f"{args.user_prompt}",
             }
         ],
     )
