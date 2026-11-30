@@ -1,6 +1,26 @@
 import os
 import subprocess
 
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Executes a Python file in a specified file path relative to the working directory",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path of the Python file to execute, relative to the working directory (default is the working directory itself)",
+                },
+                "args": {
+                    "type": "List of strings or None",
+                    "description": "Optional arguments that can be provided while executing a Python file",
+                },
+            },
+        },
+    },
+}
 
 def run_python_file(working_directory: str, file_path: str, args: list[str] | None = None) -> str:
     try:
