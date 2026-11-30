@@ -15,6 +15,7 @@ schema_get_file_content = {
                     "description": "File path of the file to get contents from, relative to the working directory (default is the working directory itself)",
                 },
             },
+            "required": ["file_path"],
         },
     },
 }

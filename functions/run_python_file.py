@@ -18,6 +18,7 @@ schema_run_python_file = {
                     "description": "Optional arguments that can be provided while executing a Python file",
                 },
             },
+            "required": ["file_path"],
         },
     },
 }
