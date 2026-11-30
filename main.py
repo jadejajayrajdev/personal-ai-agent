@@ -1,11 +1,10 @@
 import argparse
-import json
 import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from call_function import available_functions
+from call_function import available_functions, call_function
 from config import TEMPERATURE
 from prompts import SYSTEM_PROMPT
 
@@ -49,21 +48,26 @@ def generate_content(client: OpenAI, messages: list, args: argparse.Namespace) -
     prompt_tokens = response.usage.prompt_tokens
     completion_tokens = response.usage.completion_tokens
     user_prompt = args.user_prompt
+    verbose = args.verbose
 
-    if args.verbose:
+    if verbose:
         print(f"User prompt: {user_prompt}")
         print(f"Prompt tokens: {prompt_tokens}")
         print(f"Response tokens: {completion_tokens}")
-    print("Response:")
     message = response.choices[0].message
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            if tool_call.type != "function":
-                continue
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
-    else:
+    if not message.tool_calls:
+        print("Response:")
         print(message.content)
+        return
+
+    for tool_call in message.tool_calls:
+        if tool_call.type != "function":
+            continue
+        result_message = call_function(tool_call, verbose)
+        if not result_message.get("content"):
+            raise RuntimeError(f"Empty function response for {tool_call.function.name}")
+        if verbose:
+            print(f"-> {result_message['content']}")
 
 
 if __name__ == "__main__":
