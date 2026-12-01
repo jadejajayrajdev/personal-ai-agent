@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -31,10 +32,15 @@ def main():
         {"role": "user", "content": args.user_prompt},
     ]
 
-    generate_content(client, messages, args)
+    for _ in range(20):
+        exit = generate_content(client, messages, args)
+        if exit:
+            return
+    print("Error: Maximum number of iterations reached. Try again or reduce the scope/complexity of the task.")
+    sys.exit(1)
 
 
-def generate_content(client: OpenAI, messages: list, args: argparse.Namespace) -> None:
+def generate_content(client: OpenAI, messages: list, args: argparse.Namespace) -> bool:
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
@@ -55,10 +61,11 @@ def generate_content(client: OpenAI, messages: list, args: argparse.Namespace) -
         print(f"Prompt tokens: {prompt_tokens}")
         print(f"Response tokens: {completion_tokens}")
     message = response.choices[0].message
+    messages.append(message)
     if not message.tool_calls:
         print("Response:")
         print(message.content)
-        return
+        return True
 
     for tool_call in message.tool_calls:
         if tool_call.type != "function":
@@ -68,7 +75,8 @@ def generate_content(client: OpenAI, messages: list, args: argparse.Namespace) -
             raise RuntimeError(f"Empty function response for {tool_call.function.name}")
         if verbose:
             print(f"-> {result_message['content']}")
-
+        messages.append(result_message)
+    return False
 
 if __name__ == "__main__":
     main()
